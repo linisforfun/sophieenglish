@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Sophie公主ABC">
+  <title>Sophie 的夢幻公主 ABC 魔法屋</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Fredoka', sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+      background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 50%, #fbcfe8 100%);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes sparkleSpin {
+      0% { transform: scale(0.85) rotate(-5deg); }
+      50% { transform: scale(1.08) rotate(5deg); }
+      100% { transform: scale(0.85) rotate(-5deg); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      75% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shakeGentle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+    @keyframes twirl {
+      0% { transform: scale(1) rotate(0deg); }
+      40% { transform: scale(1.12) rotate(-6deg); }
+      70% { transform: scale(1.12) rotate(6deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .animate-float { animation: floatSlow 3s ease-in-out infinite; }
+    .animate-sparkle { animation: sparkleSpin 2.5s ease-in-out infinite; }
+    .animate-pop { animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    .animate-shake { animation: shakeGentle 0.4s ease-in-out; }
+    .animate-twirl { animation: twirl 0.65s ease-out; }
+
+    .btn-3d-pink {
+      transition: all 0.12s ease;
+      box-shadow: 0 6px 0 rgba(219, 39, 119, 0.28);
+    }
+    .btn-3d-pink:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(219, 39, 119, 0.28);
+    }
+
+    /* 粉紅閃亮泡泡 */
+    .magic-bubble {
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #fbcfe8 45%, #f472b6 100%);
+      box-shadow: inset -6px -6px 14px rgba(219, 39, 119, 0.35), 0 8px 18px rgba(244, 114, 182, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+  <!-- ==================== 頂部粉紅城堡導覽列 ==================== -->
+  <header class="bg-white/90 backdrop-blur-md sticky top-0 z-30 border-b-4 border-pink-200 shadow-sm">
+    <div class="max-w-4xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-400 to-rose-500 flex items-center justify-center text-2xl shadow-sm text-white">
+          👑
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-black text-pink-600 leading-tight">Sophie 的夢幻公主 ABC 魔法屋</h1>
+          <p class="text-[11px] sm:text-xs font-bold text-pink-400">歐美自然發音順序・邊玩邊幫粉紅公主換裝！</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-sound" onclick="toggleSound()" class="w-10 h-10 rounded-full bg-pink-100 hover:bg-pink-200 border-2 border-pink-300 flex items-center justify-center text-lg transition" title="開關聲音與語音">
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <!-- 兩大主功能分頁：公主城堡地圖 & 公主更衣室相簿 -->
+    <nav class="max-w-4xl mx-auto px-3 pb-2.5 grid grid-cols-2 gap-2.5">
+      <button onclick="switchMainTab('map')" id="tab-map" class="py-2 px-3 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-sm ring-4 ring-pink-200 transition">
+        <span>🏰</span><span>公主魔法王國地圖</span>
+      </button>
+      <button onclick="switchMainTab('wardrobe')" id="tab-wardrobe" class="py-2 px-3 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 bg-pink-100 text-pink-700 hover:bg-pink-200 transition">
+        <span>👗</span><span>公主換裝更衣室 (<span id="unlocked-count-badge">0</span>/7)</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ==================== 主內容區 ==================== -->
+  <main class="flex-1 max-w-4xl w-full mx-auto p-3 sm:p-5">
+
+    <!-- ==================== 1. 公主王國互動地圖 ==================== -->
+    <section id="view-map" class="space-y-4">
+      <!-- 歡迎橫幅 -->
+      <div class="bg-white/95 rounded-3xl p-4 border-4 border-pink-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="text-4xl animate-float">🧚‍♀️</span>
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-pink-700">歡迎來到魔法城堡，Sophie！</h2>
+            <p class="text-xs sm:text-sm font-bold text-slate-600">採用歐美幼稚園經典 <span class="text-pink-600">SATPIN 自然發音順序</span>，完成 2 個魔法遊戲就能幫公主換裝！</p>
+          </div>
+        </div>
+        <button onclick="openResetModal()" class="text-[11px] text-pink-300 hover:text-rose-500 underline shrink-0">重新開始紀錄</button>
+      </div>
+
+      <!-- 7 位粉紅夢幻公主路線卡片 -->
+      <div id="princess-map-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- 由 JS 動態生成 7 位公主關卡卡片 -->
+      </div>
+    </section>
+
+    <!-- ==================== 2. 公主換裝更衣室與紀念照拍攝 ==================== -->
+    <section id="view-wardrobe" class="hidden space-y-4">
+      <!-- 選擇要打扮哪一位已解鎖公主 -->
+      <div class="bg-white/95 rounded-3xl p-3.5 border-4 border-pink-200 shadow-sm">
+        <div class="text-xs font-black text-pink-600 mb-2 flex items-center justify-between">
+          <span>👑 點選要幫哪一位公主換裝打扮：</span>
+          <span id="wardrobe-hint" class="text-slate-400">完成闖關就能解鎖更多公主喔！</span>
+        </div>
+        <div id="wardrobe-princess-selector" class="flex gap-2 overflow-x-auto pb-1">
+          <!-- 由 JS 動態生成公主頭像列 -->
+        </div>
+      </div>
+
+      <!-- 換裝主舞台：左邊公主預覽 + 右邊粉紅衣櫥 -->
+      <div id="wardrobe-studio" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+        <!-- 左側：夢幻展示舞台 -->
+        <div class="md:col-span-6 flex flex-col items-center">
+          <div id="dressup-stage-card" class="w-full aspect-[4/5] max-w-[340px] rounded-3xl border-4 border-pink-300 shadow-xl relative overflow-hidden flex flex-col items-center justify-between p-4 transition-all duration-300" style="background: linear-gradient(180deg, #fce7f3 0%, #fbcfe8 65%, #f9a8d4 100%);">
+            <!-- 裝飾光點與背景主題 -->
+            <div id="stage-bg-decor" class="absolute inset-0 pointer-events-none"></div>
+
+            <!-- 頂部徽章 -->
+            <div class="relative z-10 bg-white/90 backdrop-blur-sm px-4 py-1 rounded-full border-2 border-pink-300 shadow-sm text-center">
+              <span id="stage-princess-title" class="text-sm font-black text-pink-700">草莓牛奶公主 (S A T P)</span>
+            </div>
+
+            <!-- 公主本體 + 換裝配件 SVG 舞台 -->
+            <div id="princess-dressup-preview" class="relative z-10 w-64 h-72 sm:w-72 sm:h-80 flex items-center justify-center my-auto">
+              <!-- 由 JS 即時組合渲染公主、裙子、皇冠、魔法棒與小寵物 -->
+            </div>
+
+            <!-- 底部 Sophie 專屬簽名牌 -->
+            <div class="relative z-10 bg-white/90 px-4 py-1 rounded-2xl border border-pink-200 text-xs font-black text-pink-600">
+              ✨ Designer: Sophie ✨
+            </div>
+          </div>
+
+          <!-- 一鍵拍下紀念照按鈕 -->
+          <button onclick="generateSouvenirPhoto()" class="btn-3d-pink mt-4 w-full max-w-[340px] bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-500 hover:opacity-95 text-white font-black text-base sm:text-lg py-3.5 px-6 rounded-3xl flex items-center justify-center gap-2 shadow-lg">
+            <span class="text-2xl">📸</span>
+            <span>幫 Sophie 拍下公主紀念照！</span>
+          </button>
+        </div>
+
+        <!-- 右側：粉紅魔法衣櫥選項 -->
+        <div class="md:col-span-6 bg-white/95 rounded-3xl p-4 sm:p-5 border-4 border-pink-200 shadow-sm flex flex-col justify-between space-y-4">
+          <!-- 1. 夢幻公主裙 -->
+          <div>
+            <h3 class="text-sm font-black text-pink-700 mb-2 flex items-center gap-1.5">
+              <span>👗</span><span>挑選華麗公主裙</span>
+            </h3>
+            <div id="opt-dresses" class="grid grid-cols-3 gap-2"></div>
+          </div>
+
+          <!-- 2. 閃亮皇冠 -->
+          <div>
+            <h3 class="text-sm font-black text-pink-700 mb-2 flex items-center gap-1.5">
+              <span>👑</span><span>挑選閃亮皇冠</span>
+            </h3>
+            <div id="opt-crowns" class="grid grid-cols-3 gap-2"></div>
+          </div>
+
+          <!-- 3. 魔法棒與小寵物 -->
+          <div>
+            <h3 class="text-sm font-black text-pink-700 mb-2 flex items-center gap-1.5">
+              <span>🦄</span><span>魔法棒與可愛小夥伴</span>
+            </h3>
+            <div id="opt-pets" class="grid grid-cols-3 gap-2"></div>
+          </div>
+
+          <!-- 4. 夢幻城堡背景 -->
+          <div>
+            <h3 class="text-sm font-black text-pink-700 mb-2 flex items-center gap-1.5">
+              <span>🏰</span><span>切換夢幻背景</span>
+            </h3>
+            <div id="opt-bgs" class="grid grid-cols-3 gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 3. 兩步驟互動闖關全螢幕視窗 ==================== -->
+  <div id="quest-modal" class="hidden fixed inset-0 z-50 bg-pink-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white w-full max-w-xl rounded-3xl border-4 border-pink-400 shadow-2xl overflow-hidden flex flex-col animate-pop max-h-[94vh]">
+      
+      <!-- 頂部關卡進度指示器 (步驟1 -> 步驟2) -->
+      <div class="bg-gradient-to-r from-pink-100 to-rose-100 px-4 py-3 border-b-2 border-pink-200 flex items-center justify-between gap-2">
+        <button onclick="closeQuestModal()" class="bg-white hover:bg-pink-50 text-pink-700 font-black px-3 py-1.5 rounded-xl text-xs sm:text-sm border border-pink-200 shrink-0">
+          ← 返回地圖
+        </button>
+
+        <!-- 兩步驟小皇冠進度條 -->
+        <div class="flex items-center gap-2">
+          <div id="step-pill-1" class="px-3 py-1 rounded-full text-xs font-black bg-pink-500 text-white shadow-sm">
+            1. 魔法泡泡點點樂
+          </div>
+          <span class="text-pink-300 font-black">→</span>
+          <div id="step-pill-2" class="px-3 py-1 rounded-full text-xs font-black bg-white text-pink-400 border border-pink-200">
+            2. 聽聲音鑲皇冠
+          </div>
+        </div>
+      </div>
+
+      <!-- 動態互動舞台內容區 -->
+      <div id="quest-body" class="p-4 sm:p-6 flex-1 overflow-y-auto flex flex-col items-center justify-between text-center bg-gradient-to-b from-pink-50/60 to-white">
+        <!-- 由 JS 根據 Step 1 / Step 2 動態渲染 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. 過關解鎖更衣室慶祝彈窗 ==================== -->
+  <div id="unlock-modal" class="hidden fixed inset-0 z-50 bg-pink-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl border-4 border-pink-400 shadow-2xl p-6 text-center animate-pop">
+      <div class="text-4xl mb-1">🎉👑✨</div>
+      <h3 id="unlock-title" class="text-2xl font-black text-pink-600 mb-1">太棒了！Sophie 過關囉！</h3>
+      <p id="unlock-subtitle" class="text-sm font-bold text-slate-600 mb-3">成功解鎖「草莓牛奶公主」的粉紅更衣室！</p>
+      
+      <div id="unlock-princess-preview" class="w-40 h-44 mx-auto my-2 flex items-center justify-center animate-twirl"></div>
+
+      <button id="btn-go-dressup" class="btn-3d-pink mt-4 w-full bg-gradient-to-r from-pink-500 to-rose-500 text-white font-black text-lg py-3.5 rounded-2xl shadow-md">
+        快去幫公主換漂亮裙子！👗
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 5. 公主紀念照合成保存彈窗 ==================== -->
+  <div id="photo-modal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closePhotoModal(event)">
+    <div class="bg-white w-full max-w-sm rounded-3xl border-4 border-pink-400 shadow-2xl p-5 text-center animate-pop" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-base font-black text-pink-600">📸 Sophie 的公主紀念照</span>
+        <button onclick="document.getElementById('photo-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-pink-100 text-pink-600 font-black">✕</button>
+      </div>
+      <p class="text-xs font-bold text-slate-500 mb-3">手機上可以「長按圖片」儲存到相簿，或點下方按鈕下載喔！</p>
+      
+      <!-- 合成後的高畫質 PNG 圖片 -->
+      <div class="rounded-2xl overflow-hidden border-4 border-pink-200 shadow-md bg-pink-50 mb-4">
+        <img id="souvenir-img-result" src="" alt="Sophie 的公主紀念照" class="w-full h-auto block" />
+      </div>
+
+      <div class="flex gap-2">
+        <a id="btn-download-photo" href="#" download="Sophie_Princess_ABC.png" class="btn-3d-pink flex-1 bg-pink-500 hover:bg-pink-600 text-white font-black py-3 rounded-2xl text-sm flex items-center justify-center gap-1.5">
+          <span>⬇️</span><span>下載紀念照</span>
+        </a>
+        <button onclick="document.getElementById('photo-modal').classList.add('hidden')" class="px-4 py-3 rounded-2xl font-black bg-slate-100 text-slate-600 text-sm">
+          完成
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. 自訂重置確認視窗 ==================== -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl border-4 border-pink-300 shadow-2xl p-6 text-center animate-pop">
+      <div class="text-4xl mb-2">🏰</div>
+      <h3 class="text-lg font-black text-slate-800 mb-2">要重新開始 Sophie 的冒險嗎？</h3>
+      <p class="text-xs sm:text-sm text-slate-600 mb-5">清除後，所有公主關卡會回到未解鎖狀態，可以再玩一次喔！</p>
+      <div class="flex gap-3">
+        <button onclick="document.getElementById('reset-modal').classList.add('hidden')" class="flex-1 py-2.5 rounded-2xl font-black bg-slate-100 text-slate-700">取消</button>
+        <button onclick="executeReset()" class="flex-1 py-2.5 rounded-2xl font-black bg-pink-500 text-white">確定重來</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 1. A-Z 字母與多樣化單字庫 (每個字母精選 3 個不同可愛單字，共 78 個) ====================
+    const ALPHABET_DATA = {
+      A: { upper: 'A', lower: 'a', words: [
+        { word: 'Apple', emoji: '🍎' },
+        { word: 'Ant', emoji: '🐜' },
+        { word: 'Airplane', emoji: '✈️' }
+      ]},
+      B: { upper: 'B', lower: 'b', words: [
+        { word: 'Bear', emoji: '🧸' },
+        { word: 'Butterfly', emoji: '🦋' },
+        { word: 'Banana', emoji: '🍌' }
+      ]},
+      C: { upper: 'C', lower: 'c', words: [
+        { word: 'Crown', emoji: '👑' },
+        { word: 'Cat', emoji: '🐱' },
+        { word: 'Cake', emoji: '🎂' }
+      ]},
+      D: { upper: 'D', lower: 'd', words: [
+        { word: 'Dress', emoji: '👗' },
+        { word: 'Dog', emoji: '🐶' },
+        { word: 'Dolphin', emoji: '🐬' }
+      ]},
+      E: { upper: 'E', lower: 'e', words: [
+        { word: 'Elephant', emoji: '🐘' },
+        { word: 'Egg', emoji: '🥚' },
+        { word: 'Eagle', emoji: '🦅' }
+      ]},
+      F: { upper: 'F', lower: 'f', words: [
+        { word: 'Flower', emoji: '🌸' },
+        { word: 'Fairy', emoji: '🧚‍♀️' },
+        { word: 'Fish', emoji: '🐠' }
+      ]},
+      G: { upper: 'G', lower: 'g', words: [
+        { word: 'Gift', emoji: '🎁' },
+        { word: 'Giraffe', emoji: '🦒' },
+        { word: 'Grape', emoji: '🍇' }
+      ]},
+      H: { upper: 'H', lower: 'h', words: [
+        { word: 'Heart', emoji: '💖' },
+        { word: 'Horse', emoji: '🐴' },
+        { word: 'Hat', emoji: '👒' }
+      ]},
+      I: { upper: 'I', lower: 'i', words: [
+        { word: 'Ice cream', emoji: '🍦' },
+        { word: 'Igloo', emoji: 'IGLOO' === 'IGLOO' ? '🏔️' : '🏠' },
+        { word: 'Island', emoji: '🏝️' }
+      ]},
+      J: { upper: 'J', lower: 'j', words: [
+        { word: 'Juice', emoji: '🧃' },
+        { word: 'Jellyfish', emoji: '🪼' },
+        { word: 'Jam', emoji: '🍓' }
+      ]},
+      K: { upper: 'K', lower: 'k', words: [
+        { word: 'Kitten', emoji: '🐱' },
+        { word: 'King', emoji: '🤴' },
+        { word: 'Kite', emoji: '🪁' }
+      ]},
+      L: { upper: 'L', lower: 'l', words: [
+        { word: 'Lollipop', emoji: '🍭' },
+        { word: 'Lion', emoji: '🦁' },
+        { word: 'Ladybug', emoji: '🐞' }
+      ]},
+      M: { upper: 'M', lower: 'm', words: [
+        { word: 'Mermaid', emoji: '🧜‍♀️' },
+        { word: 'Moon', emoji: '🌙' },
+        { word: 'Monkey', emoji: '🐵' }
+      ]},
+      N: { upper: 'N', lower: 'n', words: [
+        { word: 'Necklace', emoji: '📿' },
+        { word: 'Nest', emoji: '🪺' },
+        { word: 'Nurse', emoji: '👩‍⚕️' }
+      ]},
+      O: { upper: 'O', lower: 'o', words: [
+        { word: 'Owl', emoji: '🦉' },
+        { word: 'Orange', emoji: '🍊' },
+        { word: 'Octopus', emoji: '🐙' }
+      ]},
+      P: { upper: 'P', lower: 'p', words: [
+        { word: 'Princess', emoji: '👸' },
+        { word: 'Panda', emoji: '🐼' },
+        { word: 'Peach', emoji: '🍑' }
+      ]},
+      Q: { upper: 'Q', lower: 'q', words: [
+        { word: 'Queen', emoji: '👸🏻' },
+        { word: 'Quilt', emoji: '🛏️' },
+        { word: 'Question', emoji: '❓' }
+      ]},
+      R: { upper: 'R', lower: 'r', words: [
+        { word: 'Rainbow', emoji: '🌈' },
+        { word: 'Rabbit', emoji: '🐰' },
+        { word: 'Rose', emoji: '🌹' }
+      ]},
+      S: { upper: 'S', lower: 's', words: [
+        { word: 'Strawberry', emoji: '🍓' },
+        { word: 'Star', emoji: '⭐' },
+        { word: 'Sun', emoji: '☀️' }
+      ]},
+      T: { upper: 'T', lower: 't', words: [
+        { word: 'Tiara', emoji: '👑' },
+        { word: 'Tiger', emoji: '🐯' },
+        { word: 'Train', emoji: '🚂' }
+      ]},
+      U: { upper: 'U', lower: 'u', words: [
+        { word: 'Unicorn', emoji: '🦄' },
+        { word: 'Umbrella', emoji: '☂️' },
+        { word: 'Up', emoji: '⬆️' }
+      ]},
+      V: { upper: 'V', lower: 'v', words: [
+        { word: 'Violin', emoji: '🎻' },
+        { word: 'Van', emoji: '🚐' },
+        { word: 'Volcano', emoji: '🌋' }
+      ]},
+      W: { upper: 'W', lower: 'w', words: [
+        { word: 'Wand', emoji: '🪄' },
+        { word: 'Whale', emoji: '🐳' },
+        { word: 'Watermelon', emoji: '🍉' }
+      ]},
+      X: { upper: 'X', lower: 'x', words: [
+        { word: 'Xylophone', emoji: '🎶' },
+        { word: 'X-ray', emoji: '🩻' },
+        { word: 'Fox', emoji: '🦊' }
+      ]},
+      Y: { upper: 'Y', lower: 'y', words: [
+        { word: 'Yo-yo', emoji: '🪀' },
+        { word: 'Yacht', emoji: '⛵' },
+        { word: 'Yellow', emoji: '💛' }
+      ]},
+      Z: { upper: 'Z', lower: 'z', words: [
+        { word: 'Zebra', emoji: '🦓' },
+        { word: 'Zoo', emoji: '🦁' },
+        { word: 'Zipper', emoji: '🧥' }
+      ]}
+    };
+
+    // ==================== 2. 七位粉紅夢幻公主關卡設定 (歐美 Jolly Phonics SATPIN 黃金順序) ====================
+    const PRINCESS_LEVELS = [
+      {
+        id: 'p1',
+        levelNum: 1,
+        name: '草莓牛奶公主',
+        letters: ['S', 'A', 'T', 'P'],
+        hairColor: '#5c3a21',
+        hairStyle: 'ponytail',
+        defaultDress: 0,
+        defaultCrown: 0,
+        defaultPet: 0,
+        defaultBg: 0,
+        themeTag: 'SATPIN 黃金入門組'
+      },
+      {
+        id: 'p2',
+        levelNum: 2,
+        name: '玫瑰花園公主',
+        letters: ['I', 'N', 'C', 'K'],
+        hairColor: '#d97706',
+        hairStyle: 'curls',
+        defaultDress: 1,
+        defaultCrown: 1,
+        defaultPet: 1,
+        defaultBg: 1,
+        themeTag: 'SATPIN 進階拼讀組'
+      },
+      {
+        id: 'p3',
+        levelNum: 3,
+        name: '櫻花人魚公主',
+        letters: ['E', 'H', 'R', 'M'],
+        hairColor: '#ec4899',
+        hairStyle: 'long',
+        defaultDress: 2,
+        defaultCrown: 2,
+        defaultPet: 2,
+        defaultBg: 2,
+        themeTag: '自然發音第三組'
+      },
+      {
+        id: 'p4',
+        levelNum: 4,
+        name: '獨角獸糖果公主',
+        letters: ['D', 'G', 'O', 'U'],
+        hairColor: '#a855f7',
+        hairStyle: 'twintails',
+        defaultDress: 0,
+        defaultCrown: 0,
+        defaultPet: 0,
+        defaultBg: 1,
+        themeTag: '自然發音第四組'
+      },
+      {
+        id: 'p5',
+        levelNum: 5,
+        name: '芭蕾蝴蝶結公主',
+        letters: ['L', 'F', 'B', 'J'],
+        hairColor: '#334155',
+        hairStyle: 'bun',
+        defaultDress: 1,
+        defaultCrown: 2,
+        defaultPet: 1,
+        defaultBg: 0,
+        themeTag: '自然發音第五組'
+      },
+      {
+        id: 'p6',
+        levelNum: 6,
+        name: '蝴蝶精靈公主',
+        letters: ['Z', 'W', 'V'],
+        hairColor: '#b45309',
+        hairStyle: 'curls',
+        defaultDress: 2,
+        defaultCrown: 1,
+        defaultPet: 2,
+        defaultBg: 2,
+        themeTag: '自然發音第六組'
+      },
+      {
+        id: 'p7',
+        levelNum: 7,
+        name: '粉鑽城堡女王',
+        letters: ['Y', 'X', 'Q'],
+        hairColor: '#f43f5e',
+        hairStyle: 'long',
+        defaultDress: 2,
+        defaultCrown: 0,
+        defaultPet: 0,
+        defaultBg: 2,
+        themeTag: '自然發音終極組'
+      }
+    ];
+
+    // 衣櫥換裝配件資料庫（全粉紅夢幻系列）
+    const WARDROBE_OPTIONS = {
+      dresses: [
+        { name: '草莓蓬蓬裙', icon: '👗', style: 'puff', main: '#f472b6', light: '#fbcfe8', accent: '#db2777' },
+        { name: '玫瑰蛋糕裙', icon: '🎂', style: 'tiered', main: '#fb7185', light: '#ffe4e6', accent: '#e11d48' },
+        { name: '粉鑽星光裙', icon: '✨', style: 'sparkle', main: '#e879f9', light: '#fae8ff', accent: '#c026d3' }
+      ],
+      crowns: [
+        { name: '粉鑽大皇冠', icon: '👑', type: 'crown', color: '#fde047', gem: '#ec4899' },
+        { name: '芭蕾蝴蝶結', icon: '🎀', type: 'bow', color: '#f472b6', gem: '#ffffff' },
+        { name: '珍珠小花冠', icon: '🌸', type: 'crown', color: '#fbcfe8', gem: '#f43f5e' }
+      ],
+      pets: [
+        { name: '粉紅獨角獸', icon: '🦄', type: 'unicorn' },
+        { name: '棉花糖白貓', icon: '🐱', type: 'cat' },
+        { name: '愛心魔法棒', icon: '🪄', type: 'wand' }
+      ],
+      bgs: [
+        { name: '粉紅城堡花園', icon: '🏰', emoji: '🌸', css: 'linear-gradient(180deg, #fce7f3 0%, #fbcfe8 65%, #f9a8d4 100%)', c1: '#fce7f3', c2: '#f9a8d4' },
+        { name: '彩虹雲朵王國', icon: '🌈', emoji: '🌈', css: 'linear-gradient(180deg, #ffe4e6 0%, #fae8ff 60%, #f5d0fe 100%)', c1: '#ffe4e6', c2: '#f5d0fe' },
+        { name: '星光舞會夜空', icon: '🌙', emoji: '🌟', css: 'linear-gradient(180deg, #f472b6 0%, #db2777 55%, #9d174d 100%)', c1: '#f472b6', c2: '#9d174d' }
+      ]
+    };
+
+    // ==================== 3. 遊戲狀態與手機本地自動存檔 ====================
+    const STORAGE_KEY = 'sophie_princess_abc_v2_phonics';
+    let gameState = {
+      unlocked: {}, // { p1: true, ... }
+      outfits: {},  // { p1: { dress: 0, crown: 0, pet: 0, bg: 0 } }
+      selectedPrincessId: 'p1',
+      soundOn: true
+    };
+
+    function loadGameState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          gameState = { ...gameState, ...parsed };
+        }
+      } catch (e) {
+        console.warn('讀取進度失敗:', e);
+      }
+
+      PRINCESS_LEVELS.forEach(p => {
+        if (!gameState.outfits[p.id]) {
+          gameState.outfits[p.id] = {
+            dress: p.defaultDress,
+            crown: p.defaultCrown,
+            pet: p.defaultPet,
+            bg: p.defaultBg
+          };
+        }
+      });
+    }
+
+    function saveGameState(showToast = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+        if (showToast) {
+          showSaveToast('💾 已將 Sophie 的公主進度儲存在手機裡囉！');
+        }
+      } catch (e) {
+        console.warn('儲存進度失敗:', e);
+      }
+    }
+
+    let saveToastTimer = null;
+    function showSaveToast(msg) {
+      let toast = document.getElementById('sophie-save-toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'sophie-save-toast';
+        toast.className = 'fixed bottom-4 right-4 z-50 bg-pink-600 text-white font-black text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow-lg border-2 border-white animate-pop';
+        document.body.appendChild(toast);
+      }
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      if (saveToastTimer) clearTimeout(saveToastTimer);
+      saveToastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    // ==================== 4. Web Audio 魔法音效 + 英語真人發音 ====================
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playMagicSound(type) {
+      if (!gameState.soundOn) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+
+      if (type === 'pop') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+        osc.start(now);
+        osc.stop(now + 0.14);
+      } else if (type === 'correct') {
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.frequency.setValueAtTime(f, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.22, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.08 + 0.25);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.25);
+        });
+      } else if (type === 'sparkle') {
+        const notes = [587.33, 783.99, 987.77, 1174.66];
+        notes.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.frequency.setValueAtTime(f, now + idx * 0.1);
+          gain.gain.setValueAtTime(0.22, now + idx * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.1 + 0.35);
+          osc.start(now + idx * 0.1);
+          osc.stop(now + idx * 0.1 + 0.35);
+        });
+      } else if (type === 'gentle') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.linearRampToValueAtTime(280, now + 0.2);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+        osc.start(now);
+        osc.stop(now + 0.22);
+      } else if (type === 'camera') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.frequency.setValueAtTime(980, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.08);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      }
+    }
+
+    // 英語語音朗讀 (SpeechSynthesis - 溫柔自然女聲)
+    let cachedGentleVoice = null;
+    let speechPauseTimer = null;
+
+    function getGentleEnglishVoice() {
+      if (cachedGentleVoice) return cachedGentleVoice;
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      const preferredNames = ['Ava', 'Samantha', 'Google US English', 'Aria', 'Jenny', 'Victoria', 'Karen', 'Moira', 'Tessa', 'Microsoft Zira'];
+      for (const name of preferredNames) {
+        const found = voices.find(v => v.lang.startsWith('en') && v.name.includes(name));
+        if (found) {
+          cachedGentleVoice = found;
+          return found;
+        }
+      }
+      cachedGentleVoice = voices.find(v => v.lang === 'en-US') || voices.find(v => v.lang.startsWith('en')) || null;
+      return cachedGentleVoice;
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => { cachedGentleVoice = null; getGentleEnglishVoice(); };
+    }
+
+    function stopAllSpeech() {
+      if (speechPauseTimer) {
+        clearTimeout(speechPauseTimer);
+        speechPauseTimer = null;
+      }
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+    }
+
+    function speakEnglish(text, pauseAfterPart = null) {
+      if (!gameState.soundOn || !('speechSynthesis' in window)) return;
+      try {
+        stopAllSpeech();
+        const voice = getGentleEnglishVoice();
+
+        if (pauseAfterPart) {
+          const u1 = new SpeechSynthesisUtterance(text);
+          u1.lang = 'en-US';
+          if (voice) u1.voice = voice;
+          u1.rate = 0.78;
+          u1.pitch = 1.04;
+          u1.volume = 0.95;
+
+          u1.onend = () => {
+            speechPauseTimer = setTimeout(() => {
+              const u2 = new SpeechSynthesisUtterance(pauseAfterPart);
+              u2.lang = 'en-US';
+              if (voice) u2.voice = voice;
+              u2.rate = 0.76;
+              u2.pitch = 1.04;
+              u2.volume = 0.95;
+              window.speechSynthesis.speak(u2);
+            }, 260);
+          };
+          window.speechSynthesis.speak(u1);
+        } else {
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'en-US';
+          if (voice) utter.voice = voice;
+          utter.rate = 0.78;
+          utter.pitch = 1.04;
+          utter.volume = 0.95;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      gameState.soundOn = !gameState.soundOn;
+      document.getElementById('btn-sound').textContent = gameState.soundOn ? '🔊' : '🔇';
+      saveGameState();
+    }
+
+    // ==================== 5. 公主 SVG 繪製引擎 (支援換裝組合) ====================
+    function buildPrincessSVG(princess, outfit) {
+      const dress = WARDROBE_OPTIONS.dresses[outfit?.dress ?? princess.defaultDress];
+      const crown = WARDROBE_OPTIONS.crowns[outfit?.crown ?? princess.defaultCrown];
+      const pet = WARDROBE_OPTIONS.pets[outfit?.pet ?? princess.defaultPet];
+
+      let hairBack = '';
+      if (princess.hairStyle === 'ponytail') {
+        hairBack = `<path d="M135 55 Q175 65 165 115 Q150 95 135 80 Z" fill="${princess.hairColor}"/>`;
+      } else if (princess.hairStyle === 'twintails') {
+        hairBack = `
+          <path d="M72 60 Q40 80 48 130 Q65 115 76 85 Z" fill="${princess.hairColor}"/>
+          <path d="M148 60 Q180 80 172 130 Q155 115 144 85 Z" fill="${princess.hairColor}"/>
+        `;
+      } else if (princess.hairStyle === 'bun') {
+        hairBack = `<circle cx="110" cy="30" r="18" fill="${princess.hairColor}"/>`;
+      } else {
+        hairBack = `<path d="M68 65 C60 110 62 150 75 165 L145 165 C158 150 160 110 152 65 Z" fill="${princess.hairColor}"/>`;
+      }
+
+      let dressSVG = '';
+      if (dress.style === 'tiered') {
+        dressSVG = `
+          <path d="M88 125 L132 125 L168 235 Q110 250 52 235 Z" fill="${dress.main}" stroke="${dress.accent}" stroke-width="3"/>
+          <path d="M72 165 Q110 178 148 165" stroke="${dress.light}" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <path d="M60 202 Q110 218 160 202" stroke="${dress.light}" stroke-width="7" fill="none" stroke-linecap="round"/>
+        `;
+      } else if (dress.style === 'sparkle') {
+        dressSVG = `
+          <path d="M88 125 L132 125 L172 238 Q110 252 48 238 Z" fill="${dress.main}" stroke="${dress.accent}" stroke-width="3"/>
+          <path d="M92 125 L110 185 L128 125 Z" fill="${dress.light}"/>
+          <text x="78" y="195" font-size="16">✨</text>
+          <text x="126" y="210" font-size="16">✨</text>
+          <text x="98" y="225" font-size="14">💖</text>
+        `;
+      } else {
+        dressSVG = `
+          <path d="M88 125 L132 125 C165 165 172 215 168 238 Q110 250 52 238 C48 215 55 165 88 125 Z" fill="${dress.main}" stroke="${dress.accent}" stroke-width="3"/>
+          <path d="M85 130 Q110 155 135 130" fill="${dress.light}" stroke="${dress.accent}" stroke-width="2"/>
+        `;
+      }
+
+      let crownSVG = '';
+      if (crown.type === 'bow') {
+        crownSVG = `
+          <g transform="translate(110, 34)">
+            <path d="M0 0 L-22 -14 C-26 -4 -26 6 -22 14 Z" fill="${crown.color}" stroke="#be185d" stroke-width="2"/>
+            <path d="M0 0 L22 -14 C26 -4 26 6 22 14 Z" fill="${crown.color}" stroke="#be185d" stroke-width="2"/>
+            <circle cx="0" cy="0" r="6" fill="${crown.gem}"/>
+          </g>
+        `;
+      } else {
+        crownSVG = `
+          <g transform="translate(110, 36)">
+            <polygon points="-20,6 -16,-14 -6,-2 0,-18 6,-2 16,-14 20,6" fill="${crown.color}" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="0" cy="-4" r="3.5" fill="${crown.gem}"/>
+          </g>
+        `;
+      }
+
+      let petSVG = '';
+      if (pet.type === 'unicorn') {
+        petSVG = `
+          <g transform="translate(166, 185)">
+            <ellipse cx="18" cy="28" rx="16" ry="12" fill="#ffffff" stroke="#f472b6" stroke-width="2.5"/>
+            <circle cx="10" cy="14" r="10" fill="#ffffff" stroke="#f472b6" stroke-width="2.5"/>
+            <polygon points="8,5 3,-7 14,5" fill="#fde047" stroke="#eab308" stroke-width="1.5"/>
+            <circle cx="7" cy="13" r="2" fill="#1e293b"/>
+            <path d="M18 10 Q26 14 22 22" stroke="#f472b6" stroke-width="4" fill="none" stroke-linecap="round"/>
+          </g>
+        `;
+      } else if (pet.type === 'cat') {
+        petSVG = `
+          <g transform="translate(166, 188)">
+            <ellipse cx="18" cy="26" rx="14" ry="11" fill="#fff1f2" stroke="#fb7185" stroke-width="2.5"/>
+            <circle cx="18" cy="12" r="10" fill="#fff1f2" stroke="#fb7185" stroke-width="2.5"/>
+            <polygon points="10,5 12,-3 16,3" fill="#fbcfe8" stroke="#fb7185" stroke-width="2"/>
+            <polygon points="26,5 24,-3 20,3" fill="#fbcfe8" stroke="#fb7185" stroke-width="2"/>
+            <circle cx="15" cy="11" r="1.8" fill="#1e293b"/>
+            <circle cx="21" cy="11" r="1.8" fill="#1e293b"/>
+          </g>
+        `;
+      } else {
+        petSVG = `
+          <g transform="translate(46, 130) rotate(-22)">
+            <line x1="0" y1="0" x2="0" y2="55" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>
+            <polygon points="0,-16 4,-5 15,-5 6,2 9,13 0,6 -9,13 -6,2 -15,-5 -4,-5" fill="#f472b6" stroke="#db2777" stroke-width="1.5"/>
+          </g>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 220 260" class="w-full h-full drop-shadow-md">
+          ${hairBack}
+          <path d="M88 128 Q62 145 55 132" stroke="#fde6d8" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <path d="M132 128 Q158 145 165 132" stroke="#fde6d8" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <circle cx="84" cy="128" r="10" fill="${dress.light}" stroke="${dress.accent}" stroke-width="2"/>
+          <circle cx="136" cy="128" r="10" fill="${dress.light}" stroke="${dress.accent}" stroke-width="2"/>
+          ${dressSVG}
+          <path d="M90 104 L130 104 L132 128 L88 128 Z" fill="${dress.main}" stroke="${dress.accent}" stroke-width="2.5"/>
+          <path d="M96 108 L110 124 L124 108" fill="${dress.light}"/>
+          <rect x="104" y="92" width="12" height="14" rx="4" fill="#fde6d8"/>
+          <circle cx="110" cy="70" r="30" fill="#fde6d8"/>
+          <path d="M80 66 C82 38 138 38 140 66 Q125 54 110 62 Q95 54 80 66 Z" fill="${princess.hairColor}"/>
+          <circle cx="98" cy="72" r="4.5" fill="#1e293b"/>
+          <circle cx="96.5" cy="70.5" r="1.6" fill="#ffffff"/>
+          <circle cx="122" cy="72" r="4.5" fill="#1e293b"/>
+          <circle cx="120.5" cy="70.5" r="1.6" fill="#ffffff"/>
+          <ellipse cx="90" cy="79" rx="5" ry="3" fill="#fda4af" opacity="0.7"/>
+          <ellipse cx="130" cy="79" rx="5" ry="3" fill="#fda4af" opacity="0.7"/>
+          <path d="M104 83 Q110 89 116 83" stroke="#e11d48" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          ${crownSVG}
+          ${petSVG}
+        </svg>
+      `;
+    }
+
+    // ==================== 6. 分頁切換與地圖渲染 ====================
+    function switchMainTab(tab) {
+      const mapView = document.getElementById('view-map');
+      const wardView = document.getElementById('view-wardrobe');
+      const tabMap = document.getElementById('tab-map');
+      const tabWard = document.getElementById('tab-wardrobe');
+
+      if (tab === 'map') {
+        mapView.classList.remove('hidden');
+        wardView.classList.add('hidden');
+        tabMap.className = 'py-2 px-3 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-sm ring-4 ring-pink-200 transition';
+        tabWard.className = 'py-2 px-3 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 bg-pink-100 text-pink-700 hover:bg-pink-200 transition';
+        renderPrincessMap();
+      } else {
+        mapView.classList.add('hidden');
+        wardView.classList.remove('hidden');
+        tabWard.className = 'py-2 px-3 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-sm ring-4 ring-pink-200 transition';
+        tabMap.className = 'py-2 px-3 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 bg-pink-100 text-pink-700 hover:bg-pink-200 transition';
+        renderWardrobe();
+      }
+    }
+
+    function updateUnlockedBadge() {
+      const count = PRINCESS_LEVELS.filter(p => gameState.unlocked[p.id]).length;
+      document.getElementById('unlocked-count-badge').textContent = count;
+    }
+
+    function renderPrincessMap() {
+      updateUnlockedBadge();
+      const grid = document.getElementById('princess-map-grid');
+      grid.innerHTML = '';
+
+      PRINCESS_LEVELS.forEach(p => {
+        const isUnlocked = !!gameState.unlocked[p.id];
+        const outfit = gameState.outfits[p.id];
+
+        const card = document.createElement('div');
+        card.className = `btn-3d-pink cursor-pointer rounded-3xl p-4 border-4 flex flex-col items-center text-center relative transition ${
+          isUnlocked
+            ? 'bg-gradient-to-b from-white to-pink-50 border-pink-400 shadow-md'
+            : 'bg-white/95 border-pink-200 hover:border-pink-400'
+        }`;
+
+        card.innerHTML = `
+          <div class="w-full flex items-center justify-between mb-1">
+            <span class="bg-pink-500 text-white text-xs font-black px-2.5 py-0.5 rounded-full">第 ${p.levelNum} 關</span>
+            <span class="text-xs font-black px-2.5 py-0.5 rounded-full ${isUnlocked ? 'bg-amber-100 text-amber-800' : 'bg-pink-100 text-pink-600'}">
+              ${isUnlocked ? '👑 已解鎖更衣室' : '🔒 闖關解鎖'}
+            </span>
+          </div>
+
+          <h3 class="text-lg font-black text-pink-700 mt-1">${p.name}</h3>
+
+          <!-- 學習字母泡泡標籤 -->
+          <div class="flex items-center justify-center gap-1.5 my-2">
+            ${p.letters.map(lt => `
+              <span class="w-8 h-8 rounded-full bg-pink-100 border-2 border-pink-300 text-pink-700 font-black text-base flex items-center justify-center font-['Fredoka']">
+                ${lt}
+              </span>
+            `).join('')}
+          </div>
+
+          <!-- 公主預覽 -->
+          <div class="w-36 h-40 my-1 flex items-center justify-center animate-float">
+            ${buildPrincessSVG(p, outfit)}
+          </div>
+
+          <div class="w-full flex gap-2 mt-2">
+            <button onclick="event.stopPropagation(); startPrincessQuest('${p.id}')" class="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 hover:opacity-95 text-white font-black text-sm py-2.5 rounded-2xl shadow-sm">
+              ${isUnlocked ? '✨ 再玩一次' : '🪄 開始魔法闖關'}
+            </button>
+            ${isUnlocked ? `
+              <button onclick="event.stopPropagation(); openWardrobeFor('${p.id}')" class="bg-amber-400 hover:bg-amber-500 text-amber-950 font-black text-sm px-3 py-2.5 rounded-2xl shadow-sm" title="去幫她換裝">
+                👗 換裝
+              </button>
+            ` : ''}
+          </div>
+        `;
+
+        card.onclick = () => startPrincessQuest(p.id);
+        grid.appendChild(card);
+      });
+    }
+
+    // ==================== 7. 兩步驟加倍練習互動關卡引擎 ====================
+    let questState = {
+      princess: null,
+      step: 1, // 1: 魔法泡泡點點樂(每字母3顆不同單字!), 2: 聽字母選寶石鑲皇冠(每字母2顆)
+      bubbles: [],
+      crownTotalSlots: 0,
+      crownQueue: [],
+      crownPlaced: [],
+      locked: false
+    };
+
+    function startPrincessQuest(princessId) {
+      playMagicSound('pop');
+      const princess = PRINCESS_LEVELS.find(p => p.id === princessId);
+      if (!princess) return;
+
+      // 第一步：每個字母產生 3 顆粉紅泡泡，每顆各自對應不同的單字與圖案！
+      const bubbleItems = [];
+      princess.letters.forEach(lt => {
+        const letterInfo = ALPHABET_DATA[lt];
+        // 打亂該字母的 3 個單字順序，讓每次玩也有新鮮感
+        const shuffledWords = [...letterInfo.words].sort(() => Math.random() - 0.5);
+        for (let i = 0; i < 3; i++) {
+          const wordItem = shuffledWords[i % shuffledWords.length];
+          bubbleItems.push({
+            id: `${lt}_${i}`,
+            letter: lt,
+            variant: i, // 0: 大寫, 1: 大寫, 2: 小寫提示
+            word: wordItem.word,
+            emoji: wordItem.emoji,
+            popped: false
+          });
+        }
+      });
+      bubbleItems.sort(() => Math.random() - 0.5);
+
+      // 第二步：每個字母出現 2 次鑲上皇冠
+      const crownItems = [];
+      princess.letters.forEach(lt => {
+        crownItems.push(lt, lt);
+      });
+      crownItems.sort(() => Math.random() - 0.5);
+
+      questState = {
+        princess,
+        step: 1,
+        bubbles: bubbleItems,
+        crownTotalSlots: crownItems.length,
+        crownQueue: crownItems,
+        crownPlaced: [],
+        locked: false
+      };
+
+      document.getElementById('quest-modal').classList.remove('hidden');
+      renderQuestStep();
+    }
+
+    function closeQuestModal() {
+      document.getElementById('quest-modal').classList.add('hidden');
+      renderPrincessMap();
+    }
+
+    function updateStepPills(step) {
+      [1, 2].forEach(s => {
+        const pill = document.getElementById(`step-pill-${s}`);
+        if (s === step) {
+          pill.className = 'px-3 py-1 rounded-full text-xs font-black bg-pink-500 text-white shadow-sm scale-105 transition';
+        } else if (s < step) {
+          pill.className = 'px-3 py-1 rounded-full text-xs font-black bg-emerald-500 text-white transition';
+        } else {
+          pill.className = 'px-3 py-1 rounded-full text-xs font-black bg-white text-pink-300 border border-pink-200 transition';
+        }
+      });
+    }
+
+    function renderQuestStep() {
+      updateStepPills(questState.step);
+      if (questState.step === 1) renderStep1Bubbles();
+      else if (questState.step === 2) renderStep2Crown();
+    }
+
+    // ---------- 步驟一：魔法泡泡點點樂（每顆泡泡都有不同的單字變化！） ----------
+    function renderStep1Bubbles() {
+      const body = document.getElementById('quest-body');
+      const totalBubbles = questState.bubbles.length;
+      const poppedCount = questState.bubbles.filter(b => b.popped).length;
+      const allPopped = poppedCount === totalBubbles;
+
+      body.innerHTML = `
+        <div class="w-full space-y-1.5">
+          <div class="inline-block bg-pink-100 text-pink-700 text-xs font-black px-3 py-1 rounded-full">
+            第一步・魔法泡泡點點樂（進度 ${poppedCount} / ${totalBubbles}）
+          </div>
+          <h3 class="text-lg sm:text-xl font-black text-slate-800">戳破全部的粉紅泡泡，發現不同的魔法單字！</h3>
+          <p class="text-xs font-bold text-pink-500">每顆泡泡裡藏著不同的可愛單字，點開卡片還可以再聽一次喔 ✨</p>
+        </div>
+
+        <div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3.5 my-4 w-full max-w-lg">
+          ${questState.bubbles.map((b, idx) => {
+            const info = ALPHABET_DATA[b.letter];
+            const unpoppedLabel = b.variant === 2 ? info.lower : info.upper;
+            return `
+              <button onclick="popMagicBubble(${idx})" class="aspect-square rounded-full flex flex-col items-center justify-center p-1 transition-all duration-300 ${
+                b.popped
+                  ? 'bg-white border-4 border-pink-400 shadow-sm scale-100 animate-pop'
+                  : 'magic-bubble animate-float cursor-pointer hover:scale-105'
+              }" style="animation-delay: ${(idx % 4) * 0.25}s;">
+                ${b.popped ? `
+                  <span class="text-xl sm:text-2xl leading-none">${b.emoji}</span>
+                  <div class="text-xl sm:text-2xl font-black text-pink-600 font-['Fredoka'] leading-tight mt-0.5">${info.upper}${info.lower}</div>
+                  <div class="text-[10px] font-black text-slate-600 leading-none truncate max-w-full px-1">${b.word}</div>
+                ` : `
+                  <span class="text-3xl sm:text-4xl font-black text-white drop-shadow font-['Fredoka']">${unpoppedLabel}</span>
+                  <span class="text-[10px] font-black text-white/90 mt-0.5">點我 🫧</span>
+                `}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="w-full min-h-[3.5rem] flex items-center justify-center">
+          ${allPopped ? `
+            <button onclick="goToStep2()" class="btn-3d-pink bg-gradient-to-r from-pink-500 to-rose-500 text-white font-black text-lg px-8 py-3 rounded-2xl shadow-lg animate-pop">
+              我都認識啦！去鑲皇冠寶石 👑 →
+            </button>
+          ` : `
+            <div class="text-xs sm:text-sm font-black text-pink-600">
+              還有 ${totalBubbles - poppedCount} 顆粉紅泡泡等 Sophie 戳破喔！
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function popMagicBubble(idx) {
+      const b = questState.bubbles[idx];
+      if (!b) return;
+      const info = ALPHABET_DATA[b.letter];
+      playMagicSound('pop');
+      speakEnglish(`${info.upper}.`, `${info.upper} is for ${b.word}.`);
+      b.popped = true;
+      renderStep1Bubbles();
+    }
+
+    function goToStep2() {
+      playMagicSound('sparkle');
+      questState.step = 2;
+      renderQuestStep();
+    }
+
+    // ---------- 步驟二：聽字母選寶石鑲皇冠（每次隨機抽取該字母的不同單字圖案！） ----------
+    let crownPromptTimer = null;
+
+    function renderStep2Crown() {
+      if (crownPromptTimer) {
+        clearTimeout(crownPromptTimer);
+        crownPromptTimer = null;
+      }
+      stopAllSpeech();
+      const body = document.getElementById('quest-body');
+
+      if (questState.crownQueue.length === 0) {
+        completePrincessLevel();
+        return;
+      }
+
+      const targetLt = questState.crownQueue[0];
+      questState.locked = false;
+
+      // 產生 3 顆寶石選項（包含正確字母 + 2 個干擾字母，每顆隨機挑選不同的單字圖案）
+      const allKeys = Object.keys(ALPHABET_DATA).filter(k => k !== targetLt);
+      const distractors = allKeys.sort(() => Math.random() - 0.5).slice(0, 2);
+      const gemChoices = [targetLt, ...distractors].sort(() => Math.random() - 0.5).map(lt => {
+        const info = ALPHABET_DATA[lt];
+        const randomWordObj = info.words[Math.floor(Math.random() * info.words.length)];
+        return {
+          letter: lt,
+          upper: info.upper,
+          word: randomWordObj.word,
+          emoji: randomWordObj.emoji
+        };
+      });
+
+      // 溫柔自然唸出要找的字母
+      crownPromptTimer = setTimeout(() => {
+        speakEnglish('Find the letter...', `${targetLt}!`);
+      }, 240);
+
+      // 立體金色皇冠的寶石鑲嵌座標（共 8 個凹槽，依序對應 6~8 顆寶石）
+      const crownGemCoords = [
+        { x: 140, y: 42, r: 14 },
+        { x: 96,  y: 54, r: 12 },
+        { x: 184, y: 54, r: 12 },
+        { x: 58,  y: 72, r: 11 },
+        { x: 222, y: 72, r: 11 },
+        { x: 140, y: 112, r: 11 },
+        { x: 98,  y: 110, r: 10 },
+        { x: 182, y: 110, r: 10 }
+      ];
+
+      const gemSlotsSVG = Array.from({ length: questState.crownTotalSlots }).map((_, idx) => {
+        const coord = crownGemCoords[idx] || { x: 140, y: 85, r: 10 };
+        const placed = questState.crownPlaced[idx];
+        if (placed) {
+          return `
+            <g class="animate-pop">
+              <circle cx="${coord.x}" cy="${coord.y}" r="${coord.r + 3}" fill="#fbcfe8" opacity="0.65"/>
+              <circle cx="${coord.x}" cy="${coord.y}" r="${coord.r}" fill="url(#pinkGemGrad)" stroke="#ffffff" stroke-width="2"/>
+              <text x="${coord.x}" y="${coord.y + 4.5}" text-anchor="middle" fill="#ffffff" font-size="${coord.r + 1}" font-weight="900" font-family="Fredoka, sans-serif">${placed}</text>
+            </g>
+          `;
+        } else {
+          return `
+            <g>
+              <circle cx="${coord.x}" cy="${coord.y}" r="${coord.r}" fill="#78350f" opacity="0.38" stroke="#fef08a" stroke-width="1.8" stroke-dasharray="3 2"/>
+              <circle cx="${coord.x - 3}" cy="${coord.y - 3}" r="2" fill="#ffffff" opacity="0.45"/>
+            </g>
+          `;
+        }
+      }).join('');
+
+      body.innerHTML = `
+        <div class="w-full space-y-1.5">
+          <div class="inline-block bg-amber-100 text-amber-800 text-xs font-black px-3 py-1 rounded-full">
+            第二步・聽聲音選寶石鑲皇冠（${questState.crownPlaced.length} / ${questState.crownTotalSlots}）
+          </div>
+          <h3 class="text-lg sm:text-xl font-black text-slate-800">聽聽公主說哪一個字母，把寶石鑲上皇冠！</h3>
+        </div>
+
+        <!-- 3D 立體金色皇冠實際鑲嵌舞台 -->
+        <div class="relative w-full max-w-sm bg-gradient-to-b from-pink-100/80 via-amber-50/90 to-pink-100/70 rounded-3xl p-2.5 border-2 border-amber-200 shadow-inner my-2 flex items-center justify-center">
+          <svg viewBox="0 0 280 148" class="w-64 sm:w-72 h-auto drop-shadow-lg overflow-visible">
+            <defs>
+              <linearGradient id="crownGoldFront" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="45%" stop-color="#facc15"/>
+                <stop offset="100%" stop-color="#d97706"/>
+              </linearGradient>
+              <linearGradient id="crownGoldBack" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#b45309"/>
+                <stop offset="100%" stop-color="#78350f"/>
+              </linearGradient>
+              <linearGradient id="crownBandGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#d97706"/>
+                <stop offset="50%" stop-color="#fde047"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+              <radialGradient id="pinkGemGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#f9a8d4"/>
+                <stop offset="55%" stop-color="#ec4899"/>
+                <stop offset="100%" stop-color="#9d174d"/>
+              </radialGradient>
+            </defs>
+
+            <path d="M68 106 Q140 86 212 106 L204 122 Q140 104 76 122 Z" fill="url(#crownGoldBack)"/>
+            <ellipse cx="140" cy="105" rx="74" ry="16" fill="#be185d" opacity="0.85"/>
+
+            <path d="M64 108 L58 72 L90 92 L96 54 L122 86 L140 42 L158 86 L184 54 L190 92 L222 72 L216 108 Q140 124 64 108 Z"
+                  fill="url(#crownGoldFront)" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/>
+
+            <path d="M64 104 Q140 120 216 104 L210 124 Q140 140 70 124 Z"
+                  fill="url(#crownBandGrad)" stroke="#92400e" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M74 106 Q140 120 206 106" stroke="#fef9c3" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+            ${gemSlotsSVG}
+          </svg>
+        </div>
+
+        <!-- 重聽語音大喇叭按鈕 -->
+        <button onclick="speakEnglish('Find the letter...', '${targetLt}!')" class="btn-3d-pink bg-pink-100 hover:bg-pink-200 border-2 border-pink-400 text-pink-700 font-black px-5 py-2 rounded-2xl text-sm sm:text-base flex items-center gap-2 mb-1.5">
+          <span class="text-xl sm:text-2xl">🔊</span>
+          <span>再聽一次</span>
+        </button>
+
+        <div id="step2-feedback" class="text-xs sm:text-sm font-black text-pink-600 min-h-[1.5rem] mb-2">
+          鑲滿全部寶石就能幫公主換漂亮裙子囉！
+        </div>
+
+        <!-- 3 顆寶石選項（標示字母 + 可愛單字圖案） -->
+        <div class="grid grid-cols-3 gap-3 w-full max-w-md">
+          ${gemChoices.map(item => `
+            <button onclick="handleCrownGemClick('${item.letter}', '${item.word}', this)" class="btn-3d-pink bg-white hover:bg-pink-50 border-4 border-pink-300 rounded-3xl p-2.5 flex flex-col items-center justify-center transition">
+              <span class="text-3xl sm:text-4xl mb-0.5">${item.emoji}</span>
+              <span class="text-3xl sm:text-4xl font-black text-pink-600 font-['Fredoka'] leading-tight">${item.upper}</span>
+              <span class="text-[11px] font-black text-slate-400 leading-none mt-0.5">${item.word}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function handleCrownGemClick(selectedLt, wordName, btnEl) {
+      if (questState.locked) return;
+      const targetLt = questState.crownQueue[0];
+      const feedbackEl = document.getElementById('step2-feedback');
+
+      if (selectedLt === targetLt) {
+        questState.locked = true;
+        playMagicSound('correct');
+        stopAllSpeech();
+        speakEnglish('Good job!');
+        btnEl.className = 'btn-3d-pink bg-emerald-500 border-4 border-emerald-700 text-white rounded-3xl p-2.5 flex flex-col items-center justify-center scale-105 transition';
+        const spans = btnEl.querySelectorAll('span');
+        if (spans[1]) spans[1].classList.replace('text-pink-600', 'text-white');
+        if (spans[2]) spans[2].classList.replace('text-slate-400', 'text-emerald-100');
+        feedbackEl.textContent = `✨ 太棒了！${targetLt} (${wordName}) 寶石鑲進皇冠囉！`;
+        feedbackEl.className = 'text-sm font-black text-emerald-600 min-h-[1.5rem] mb-2';
+
+        questState.crownPlaced.push(targetLt);
+        questState.crownQueue.shift();
+
+        setTimeout(() => {
+          renderStep2Crown();
+        }, 950);
+      } else {
+        playMagicSound('gentle');
+        stopAllSpeech();
+        speakEnglish('Try again.');
+        btnEl.classList.add('animate-shake', 'bg-orange-100', 'border-orange-300');
+        feedbackEl.textContent = `那是 ${selectedLt} (${wordName}) 喔！點「再聽一次」找找看～`;
+        feedbackEl.className = 'text-sm font-black text-orange-600 min-h-[1.5rem] mb-2';
+        setTimeout(() => {
+          btnEl.classList.remove('animate-shake', 'bg-orange-100', 'border-orange-300');
+        }, 500);
+      }
+    }
+
+    function completePrincessLevel() {
+      document.getElementById('quest-modal').classList.add('hidden');
+      playMagicSound('sparkle');
+      const p = questState.princess;
+      gameState.unlocked[p.id] = true;
+      gameState.selectedPrincessId = p.id;
+      saveGameState(true);
+      updateUnlockedBadge();
+
+      document.getElementById('unlock-title').textContent = `太棒了！Sophie 過關囉！`;
+      document.getElementById('unlock-subtitle').textContent = `成功解鎖「${p.name}」的夢幻更衣室！`;
+      document.getElementById('unlock-princess-preview').innerHTML = buildPrincessSVG(p, gameState.outfits[p.id]);
+      document.getElementById('btn-go-dressup').onclick = () => {
+        document.getElementById('unlock-modal').classList.add('hidden');
+        openWardrobeFor(p.id);
+      };
+
+      document.getElementById('unlock-modal').classList.remove('hidden');
+    }
+
+    // ==================== 8. 公主更衣室換裝系統 ====================
+    function openWardrobeFor(princessId) {
+      gameState.selectedPrincessId = princessId;
+      saveGameState();
+      switchMainTab('wardrobe');
+    }
+
+    function renderWardrobe() {
+      const selectorEl = document.getElementById('wardrobe-princess-selector');
+      selectorEl.innerHTML = '';
+
+      const unlockedList = PRINCESS_LEVELS.filter(p => gameState.unlocked[p.id]);
+      if (unlockedList.length > 0 && !gameState.unlocked[gameState.selectedPrincessId]) {
+        gameState.selectedPrincessId = unlockedList[0].id;
+      }
+
+      PRINCESS_LEVELS.forEach(p => {
+        const isUnlocked = !!gameState.unlocked[p.id];
+        const isSelected = gameState.selectedPrincessId === p.id;
+
+        const btn = document.createElement('button');
+        btn.className = `shrink-0 px-3 py-2 rounded-2xl border-2 flex items-center gap-1.5 text-xs font-black transition ${
+          isSelected
+            ? 'bg-pink-500 text-white border-pink-600 shadow-sm'
+            : isUnlocked
+              ? 'bg-pink-50 text-pink-700 border-pink-200 hover:bg-pink-100'
+              : 'bg-slate-100 text-slate-400 border-slate-200'
+        }`;
+        btn.innerHTML = `
+          <span>${isUnlocked ? '👑' : '🔒'}</span>
+          <span>${p.name}</span>
+        `;
+        btn.onclick = () => {
+          if (!isUnlocked) {
+            playMagicSound('gentle');
+            startPrincessQuest(p.id);
+            return;
+          }
+          playMagicSound('pop');
+          gameState.selectedPrincessId = p.id;
+          renderWardrobe();
+        };
+        selectorEl.appendChild(btn);
+      });
+
+      const currentPrincess = PRINCESS_LEVELS.find(p => p.id === gameState.selectedPrincessId) || PRINCESS_LEVELS[0];
+      const isCurrentUnlocked = !!gameState.unlocked[currentPrincess.id];
+      const outfit = gameState.outfits[currentPrincess.id];
+      const bgObj = WARDROBE_OPTIONS.bgs[outfit.bg];
+
+      const stageCard = document.getElementById('dressup-stage-card');
+      stageCard.style.background = bgObj.css;
+      document.getElementById('stage-bg-decor').innerHTML = `
+        <div class="absolute top-12 left-4 text-3xl opacity-75 animate-float">${bgObj.emoji}</div>
+        <div class="absolute top-16 right-5 text-2xl opacity-75 animate-sparkle">✨</div>
+        <div class="absolute bottom-14 left-5 text-2xl opacity-70">💖</div>
+      `;
+      document.getElementById('stage-princess-title').textContent = `${currentPrincess.name} (${currentPrincess.letters.join(' ')})`;
+
+      const previewEl = document.getElementById('princess-dressup-preview');
+      if (isCurrentUnlocked) {
+        previewEl.innerHTML = buildPrincessSVG(currentPrincess, outfit);
+      } else {
+        previewEl.innerHTML = `
+          <div class="bg-white/90 rounded-3xl p-5 text-center border-2 border-pink-300 shadow">
+            <div class="text-4xl mb-2">🔒</div>
+            <div class="text-sm font-black text-pink-700 mb-2">尚未解鎖「${currentPrincess.name}」</div>
+            <button onclick="startPrincessQuest('${currentPrincess.id}')" class="btn-3d-pink bg-pink-500 text-white text-xs font-black px-4 py-2 rounded-xl">
+              現在去闖關解鎖
+            </button>
+          </div>
+        `;
+      }
+
+      renderOutfitGroup('opt-dresses', WARDROBE_OPTIONS.dresses, outfit.dress, (idx) => updateOutfit('dress', idx));
+      renderOutfitGroup('opt-crowns', WARDROBE_OPTIONS.crowns, outfit.crown, (idx) => updateOutfit('crown', idx));
+      renderOutfitGroup('opt-pets', WARDROBE_OPTIONS.pets, outfit.pet, (idx) => updateOutfit('pet', idx));
+      renderOutfitGroup('opt-bgs', WARDROBE_OPTIONS.bgs, outfit.bg, (idx) => updateOutfit('bg', idx));
+    }
+
+    function renderOutfitGroup(containerId, items, activeIdx, onSelect) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      items.forEach((item, idx) => {
+        const isActive = idx === activeIdx;
+        const btn = document.createElement('button');
+        btn.className = `p-2.5 rounded-2xl border-2 flex flex-col items-center text-center transition ${
+          isActive
+            ? 'bg-pink-100 border-pink-500 text-pink-800 font-black shadow-sm scale-105'
+            : 'bg-pink-50/50 border-pink-200 text-slate-600 font-bold hover:bg-pink-50'
+        }`;
+        btn.innerHTML = `
+          <span class="text-2xl mb-0.5">${item.icon}</span>
+          <span class="text-[11px] leading-tight">${item.name}</span>
+        `;
+        btn.onclick = () => onSelect(idx);
+        container.appendChild(btn);
+      });
+    }
+
+    function updateOutfit(key, idx) {
+      const p = PRINCESS_LEVELS.find(pr => pr.id === gameState.selectedPrincessId);
+      if (!p || !gameState.unlocked[p.id]) {
+        playMagicSound('gentle');
+        startPrincessQuest(p.id);
+        return;
+      }
+      playMagicSound('pop');
+      gameState.outfits[p.id][key] = idx;
+      saveGameState(true);
+      renderWardrobe();
+
+      const previewEl = document.getElementById('princess-dressup-preview');
+      previewEl.classList.remove('animate-twirl');
+      void previewEl.offsetWidth;
+      previewEl.classList.add('animate-twirl');
+    }
+
+    // ==================== 9. 一鍵合成「Sophie 公主紀念照」可保存圖片 ====================
+    function generateSouvenirPhoto() {
+      const p = PRINCESS_LEVELS.find(pr => pr.id === gameState.selectedPrincessId) || PRINCESS_LEVELS[0];
+      if (!gameState.unlocked[p.id]) {
+        playMagicSound('gentle');
+        startPrincessQuest(p.id);
+        return;
+      }
+
+      playMagicSound('camera');
+      const outfit = gameState.outfits[p.id];
+      const bgObj = WARDROBE_OPTIONS.bgs[outfit.bg];
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 820;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      grad.addColorStop(0, bgObj.c1);
+      grad.addColorStop(1, bgObj.c2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 24;
+      ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+      ctx.strokeStyle = '#f472b6';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.beginPath();
+      ctx.roundRect(70, 48, 500, 84, 30);
+      ctx.fill();
+      ctx.strokeStyle = '#f472b6';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.fillStyle = '#db2777';
+      ctx.font = '900 30px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`👑 ${p.name} 👑`, 320, 90);
+
+      ctx.fillStyle = '#ec4899';
+      ctx.font = '700 20px "Fredoka", sans-serif';
+      ctx.fillText(`ABC Magic Letters: ${p.letters.join(' • ')}`, 320, 120);
+
+      ctx.font = '48px sans-serif';
+      ctx.fillText(bgObj.emoji, 95, 210);
+      ctx.fillText('✨', 545, 210);
+      ctx.fillText('💖', 95, 650);
+      ctx.fillText('🌸', 545, 650);
+
+      const svgMarkup = buildPrincessSVG(p, outfit);
+      const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+
+      img.onload = () => {
+        ctx.drawImage(img, 100, 155, 440, 520);
+        URL.revokeObjectURL(url);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+        ctx.beginPath();
+        ctx.roundRect(90, 695, 460, 74, 28);
+        ctx.fill();
+        ctx.strokeStyle = '#f472b6';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#be185d';
+        ctx.font = '900 26px "Fredoka", "Noto Sans TC", sans-serif';
+        ctx.fillText('✨ Designed by Sophie ✨', 320, 741);
+
+        const dataUrl = canvas.toDataURL('image/png');
+        document.getElementById('souvenir-img-result').src = dataUrl;
+        const dlBtn = document.getElementById('btn-download-photo');
+        dlBtn.href = dataUrl;
+        dlBtn.download = `Sophie_${p.name}_ABC.png`;
+
+        document.getElementById('photo-modal').classList.remove('hidden');
+      };
+      img.src = url;
+    }
+
+    function closePhotoModal(e) {
+      if (e.target.id === 'photo-modal') {
+        document.getElementById('photo-modal').classList.add('hidden');
+      }
+    }
+
+    // ==================== 10. 重置進度確認 ====================
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function executeReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      gameState.unlocked = {};
+      gameState.outfits = {};
+      loadGameState();
+      document.getElementById('reset-modal').classList.add('hidden');
+      switchMainTab('map');
+    }
+
+    // ==================== 11. 初始化啟動 ====================
+    window.onload = function () {
+      loadGameState();
+      document.getElementById('btn-sound').textContent = gameState.soundOn ? '🔊' : '🔇';
+      renderPrincessMap();
+    };
+  </script>
+</body>
+</html>
